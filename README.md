@@ -1,5 +1,7 @@
 # AionUI Plugin Loader
 
+English | [繁體中文](docs/README.zh-TW.md) | [简体中文](docs/README.zh-CN.md) | [日本語](docs/README.ja-JP.md) | [한국어](docs/README.ko-KR.md) | [Русский](docs/README.ru-RU.md) | [Deutsch](docs/README.de-DE.md) | [Español](docs/README.es-ES.md)
+
 A lightweight, zero-dependency hot-loading plugin runtime for [AionUi](https://github.com/iOfficeAI/AionUi).
 
 Patch `app.asar` once, then install, toggle, or upgrade community plugins directly from `<userData>/aionui-plugins/` — fully compatible with Electron's default `sandbox: true` security model.
