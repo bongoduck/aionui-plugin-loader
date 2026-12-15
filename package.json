@@ -2,7 +2,7 @@
   "name": "aionui-plugin-loader",
   "version": "1.1.1",
   "description": "Hot-loading plugin runtime for AionUI with Electron sandbox compatibility, fault isolation, Safe Mode, and three toggleable core UX modules (Workspace Tree UX, Safe Delete Guard, In-Chat Slash Commands).",
-  "license": "GPL-3.0-only",
+  "license": "Apache-2.0",
   "scripts": {
     "apply": "node src/loader-cli.mjs apply",
     "status": "node src/loader-cli.mjs status",
