@@ -59,7 +59,7 @@ export function detectAionUiAsar(explicitPath, hintDir = process.cwd()) {
     cands.push("/Applications/AionUi.app/Contents/Resources/app.asar");
     cands.push(path.join(os.homedir(), "Applications", "AionUi.app", "Contents", "Resources", "app.asar"));
   } else {
-    cands.push("/opt/AionUi/resources/app.asar", "/usr/lib/aionui/resources/app.asar");
+    cands.push("/opt/AionUi/resources/app.asar", "/usr/lib/aionui/resources/app.asar", "/usr/share/aionui/resources/app.asar");
   }
   for (const c of cands) if (c && fs.existsSync(c)) return c;
   throw new Error('Could not auto-detect AionUI app.asar. Pass --asar "<path-to-app.asar>" or set AIONUI_ASAR.');
@@ -127,7 +127,11 @@ export function stopAionUi(noKill) {
   if (noKill) return false;
   try {
     if (process.platform === "darwin") execFileSync("osascript", ["-e", 'tell application "AionUi" to quit'], { stdio: "ignore" });
-    else execFileSync("pkill", ["-f", "AionUi"], { stdio: "ignore" });
+    else {
+      for (const procName of ["aionui", "AionUi"]) {
+        try { execFileSync("pkill", ["-x", procName], { stdio: "ignore" }); } catch {}
+      }
+    }
     sleepSync(1200);
   } catch {}
   return true;
@@ -154,8 +158,8 @@ export function relaunchAionUi(asarPath) {
     const bundle = path.dirname(appDir);
     if (bundle.endsWith(".app")) { spawn("open", [bundle], { detached: true, stdio: "ignore" }).unref(); console.log("[LAUNCH] AionUI restarted."); }
   } else {
-    const bin = path.join(appDir, "aionui");
-    if (fs.existsSync(bin)) { spawn(bin, [], { detached: true, stdio: "ignore" }).unref(); console.log("[LAUNCH] AionUI restarted."); }
+    const bin = [path.join(appDir, "aionui"), path.join(appDir, "AionUi")].find(p => fs.existsSync(p));
+    if (bin) { spawn(bin, [], { detached: true, stdio: "ignore" }).unref(); console.log("[LAUNCH] AionUI restarted."); }
   }
 }
 

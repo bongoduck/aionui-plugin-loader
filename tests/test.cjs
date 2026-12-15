@@ -229,6 +229,13 @@ try {
       assert.strictEqual(qAfter.action, "restored");
       assert.strictEqual(qAfter.restorable, false);
 
+      // Deleting a chat with 0 leftover files still records a transparent clean_verified entry
+      db.prepare("DELETE FROM conversations WHERE id = 'c-keep'").run();
+      await hook.scanOnce();
+      const list3 = await handlers.get("aion-safe-delete:list")({});
+      const vEntry = list3.ledger.find(x => x.convId === "c-keep");
+      assert(vEntry && vEntry.action === "clean_verified", "Zero-orphan deletion must record clean_verified ledger entry");
+
       db.close();
       console.log("[5] Core Safe Delete Guard (trash, quarantine, user_* skills + junction safety, boundary & restore): PASS");
       console.log("PLUGIN_LOADER_TESTS_PASSED");

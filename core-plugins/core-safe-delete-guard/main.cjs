@@ -234,10 +234,12 @@ function aionSafeDeleteHook({ app, userDataDir, codexHomeDir, ipcMain, shell, is
     }
 
     const skDirs = findSessionSkillDirs(id);
+    let unlinkedDirectCount = 0;
     for (let idx = 0; idx < skDirs.length; idx++) {
       const skDir = skDirs[idx];
       if (isReparseOrLink(skDir)) {
         if (unlinkLinkSafe(skDir)) {
+          unlinkedDirectCount++;
           appendLedger({
             id: `${Date.now()}-${id}-link-${idx}`,
             time: new Date().toISOString(),
@@ -352,6 +354,24 @@ function aionSafeDeleteHook({ app, userDataDir, codexHomeDir, ipcMain, shell, is
           restorable: true,
         });
       }
+    }
+    if (movedCount === 0 && unlinkedDirectCount === 0) {
+      appendLedger({
+        id: `${Date.now()}-${id}-verified`,
+        time: new Date().toISOString(),
+        convId: id,
+        convName: deletedItem.name,
+        agent: deletedItem.type,
+        role: "Deletion Verified",
+        reason: codexCleaned
+          ? "Conversation deleted; unused Codex index cleaned (0 orphaned session files)"
+          : "Conversation deleted cleanly (0 orphaned session files left)",
+        action: "clean_verified",
+        originalPath: aionuiDir,
+        stagedPath: null,
+        sizeBytes: 0,
+        restorable: false,
+      });
     }
     return { moved: movedCount, codexCleaned };
   }

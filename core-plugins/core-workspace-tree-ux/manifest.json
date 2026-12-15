@@ -1,7 +1,7 @@
 {
   "id": "core-workspace-tree-ux",
   "name": "Core: Workspace Tree UX",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Full-row folder click (zero double-toggle), one-click Expand All / Collapse All toolbar buttons, and Esc to clear tree filter.",
   "author": "AionUI Community",
   "preload": "preload.cjs",

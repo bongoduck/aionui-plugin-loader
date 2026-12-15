@@ -1,7 +1,7 @@
 {
   "id": "core-slash-commands",
   "name": "Core: In-Chat Native Slash Commands",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Type native CLI slash commands directly in AionUI chat input (/compact, /undo-compact, /usage, /status, /sessions) with smart backend awareness so Codex/Copilot native commands stay untouched.",
   "author": "AionUI Community",
   "main": "main.cjs",
