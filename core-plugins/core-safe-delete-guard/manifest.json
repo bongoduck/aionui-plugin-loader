@@ -1,0 +1,13 @@
+{
+  "id": "core-safe-delete-guard",
+  "name": "Core: Safe Delete Guard",
+  "version": "1.0.0",
+  "description": "Transparent orphan-session cleanup when deleting chats: OS Recycle Bin or Quarantine with source conversation metadata, NTFS junction safety, open-folder button, and auto-prune.",
+  "author": "AionUI Community",
+  "main": "main.cjs",
+  "enabledByDefault": true,
+  "settings": [
+    { "key": "mode", "type": "select", "default": "trash", "options": ["trash", "quarantine"], "label": "Cleanup mode (trash = OS Recycle Bin / quarantine = Staging Folder)" },
+    { "key": "retentionDays", "type": "number", "default": 14, "label": "Auto-prune quarantine items older than N days (0 = keep forever)" }
+  ]
+}

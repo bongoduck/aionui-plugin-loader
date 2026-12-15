@@ -1,0 +1,15 @@
+{
+  "name": "aionui-plugin-loader",
+  "version": "1.0.0",
+  "description": "Hot-loading plugin runtime for AionUI with Electron sandbox compatibility, fault isolation, Safe Mode, and three toggleable core UX modules (Workspace Tree UX, Safe Delete Guard, In-Chat Slash Commands).",
+  "license": "MIT",
+  "scripts": {
+    "apply": "node src/loader-cli.mjs apply",
+    "status": "node src/loader-cli.mjs status",
+    "uninstall": "node src/loader-cli.mjs uninstall",
+    "test": "node tests/test.cjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

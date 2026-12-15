@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="390" viewBox="0 0 920 390" fill="none">
+  <defs>
+    <style>
+      .t{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+      .h1{font-size:16px;font-weight:700;fill:#111827}
+      .h2{font-size:13px;font-weight:600;fill:#1f2937}
+      .sub{font-size:11.5px;fill:#5c6470}
+      .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;fill:#374151}
+      .badge{font-size:10.5px;font-weight:600;fill:#2f6f62}
+      .badge-s{font-size:10.5px;font-weight:600;fill:#3f4a59}
+      .wtxt{font-size:11px;font-weight:600;fill:#ffffff}
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="920" height="390" rx="16" fill="#f9fafb" stroke="#e5e7eb"/>
+  <text x="32" y="38" class="t h1">AionUI Plugin Loader — Architecture Overview</text>
+  <text x="32" y="57" class="t sub">Patch app.asar once. Hot-load, configure, or remove plugins from a regular folder with Electron sandbox: true intact.</text>
+
+  <!-- Column 1: app.asar -->
+  <g filter="url(#sh)">
+    <rect x="32" y="84" width="224" height="270" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+  </g>
+  <rect x="48" y="100" width="84" height="22" rx="6" fill="#eef1f5"/>
+  <text x="61" y="115" class="t badge-s">STEP 1 · ONCE</text>
+  <text x="48" y="144" class="t h2">AionUI app.asar</text>
+  <text x="48" y="162" class="t sub">Minimal hook injected via</text>
+  <text x="48" y="177" class="t sub">byte-verified ASAR repacker</text>
+
+  <rect x="48" y="196" width="192" height="44" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+  <text x="60" y="214" class="mono">out/main/index.js</text>
+  <text x="60" y="230" class="t sub">Scans &amp; bundles plugins</text>
+
+  <rect x="48" y="250" width="192" height="44" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+  <text x="60" y="268" class="mono">out/preload/index.js</text>
+  <text x="60" y="284" class="t sub">Zero Node fs · sandbox-safe</text>
+
+  <rect x="48" y="308" width="192" height="30" rx="8" fill="#ecfdf5" stroke="#bbf7d0"/>
+  <text x="64" y="327" class="t badge">Electron sandbox: true kept</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="258" y1="219" x2="294" y2="219" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Column 2: Runtime Bridge -->
+  <g filter="url(#sh)">
+    <rect x="302" y="84" width="244" height="270" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+  </g>
+  <rect x="318" y="100" width="122" height="22" rx="6" fill="#3f4a59"/>
+  <text x="330" y="115" class="t wtxt">LOADER RUNTIME</text>
+  <text x="318" y="144" class="t h2">Isolated Plugin Host</text>
+  <text x="318" y="162" class="t sub">Zero external npm dependencies</text>
+
+  <rect x="318" y="180" width="212" height="38" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+  <text x="330" y="197" class="t h2" style="font-size:12px">Per-Plugin Fault Isolation</text>
+  <text x="330" y="211" class="t sub">Isolated try/catch boundary per plugin</text>
+
+  <rect x="318" y="226" width="212" height="38" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+  <text x="330" y="243" class="t h2" style="font-size:12px">IPC Preload Bundler</text>
+  <text x="330" y="257" class="t sub">Delivers preload code over sync IPC</text>
+
+  <rect x="318" y="272" width="212" height="38" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+  <text x="330" y="289" class="t h2" style="font-size:12px">Unified Settings &amp; Safe Mode</text>
+  <text x="330" y="303" class="t sub">Drop SAFE_MODE file to bypass all</text>
+
+  <text x="318" y="335" class="mono">loader-settings.json</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="548" y1="219" x2="584" y2="219" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Column 3: Hot-Load Folder -->
+  <g filter="url(#sh)">
+    <rect x="592" y="84" width="296" height="270" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+  </g>
+  <rect x="608" y="100" width="144" height="22" rx="6" fill="#ecfdf5"/>
+  <text x="619" y="115" class="t badge">HOT-LOAD PLUGINS DIR</text>
+  <text x="608" y="142" class="mono">&lt;userData&gt;/aionui-plugins/</text>
+
+  <!-- 3 Core modules -->
+  <rect x="608" y="156" width="264" height="40" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+  <circle cx="622" cy="176" r="4" fill="#2f9e6f"/>
+  <text x="634" y="173" class="t h2" style="font-size:12px">core-workspace-tree-ux</text>
+  <text x="634" y="188" class="t sub">Full-row click · Expand/Collapse All · Esc</text>
+
+  <rect x="608" y="204" width="264" height="40" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+  <circle cx="622" cy="224" r="4" fill="#2f9e6f"/>
+  <text x="634" y="221" class="t h2" style="font-size:12px">core-safe-delete-guard</text>
+  <text x="634" y="236" class="t sub">Recycle Bin / Quarantine · NTFS junction safe</text>
+
+  <rect x="608" y="252" width="264" height="40" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+  <circle cx="622" cy="272" r="4" fill="#2f9e6f"/>
+  <text x="634" y="269" class="t h2" style="font-size:12px">core-slash-commands</text>
+  <text x="634" y="284" class="t sub">In-chat /compact, /usage, /status palette</text>
+
+  <!-- Companion Plugins -->
+  <rect x="608" y="302" width="264" height="36" rx="8" fill="#eef1f5" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+  <text x="622" y="324" class="t badge-s">+ Quota Sidebar · Mission Control · Custom</text>
+</svg>

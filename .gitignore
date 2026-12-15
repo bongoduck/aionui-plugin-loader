@@ -1,0 +1,9 @@
+node_modules/
+rollback/
+*.asar
+*.asar.*
+*.tmp
+*.log
+suite-config.json
+.DS_Store
+Thumbs.db
