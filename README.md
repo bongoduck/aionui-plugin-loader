@@ -69,18 +69,24 @@ All three built-in modules (`core-plugins/`) install as ordinary hot-loadable pl
 
 ## Quick Start
 
-### Step 1 · Prerequisites
+### Option A · Let Your AI Agent Install It (Fastest)
+Paste this repository URL into **AionUI**, **Antigravity**, **Codex CLI**, or **Claude Code** and send:
+> *"Install `https://github.com/bongoduck/aionui-plugin-loader` on this machine: clone it into a local folder, verify Node.js >= 20, inspect `src/loader-cli.mjs`, run `node src/loader-cli.mjs apply` (passing `--asar` if AionUI is in a custom path), and report the `status` output."*
+
+### Option B · Manual 3-Step Install
+
+#### Step 1 · Prerequisites
 - **[AionUi](https://github.com/iOfficeAI/AionUi)** desktop app installed.
 - **Node.js `>= 20`** available in PATH (verify with `node -v`). No `npm install` required.
 
-### Step 2 · Get the Repository
+#### Step 2 · Get the Repository
 ```bash
 git clone https://github.com/bongoduck/aionui-plugin-loader.git
 cd aionui-plugin-loader
 ```
 *(Or download and extract the ZIP from **Releases** / **Code → Download ZIP**.)*
 
-### Step 3 · Install & Restart AionUI
+#### Step 3 · Install & Restart AionUI
 - **Windows (1-Click)**: Double-click `scripts/APPLY.cmd` (verifies `app.asar` byte-for-byte, installs the loader + 3 core modules, and restarts AionUI).
   - Check status: `scripts/STATUS.cmd` · Clean uninstall: `scripts/UNINSTALL.cmd`
 - **Cross-Platform CLI (Windows / macOS / Linux)**:

@@ -59,18 +59,24 @@
 
 ## Schnellstart in 3 Schritten
 
-### Schritt 1 · Voraussetzungen
+### Option A · Installation durch deinen AI-Agenten (am schnellsten)
+Gib diese GitHub-URL einfach an **AionUI**, **Antigravity**, **Codex CLI** oder **Claude Code** weiter und sende:
+> Installiere https://github.com/bongoduck/aionui-plugin-loader auf diesem Rechner: lokal klonen, Node.js >= 20 prüfen, Installationsskript ansehen, `node src/loader-cli.mjs apply` ausführen (bei benutzerdefiniertem Pfad mit `--asar`) und die status-Ausgabe melden.
+
+### Option B · Manuelle Installation in 3 Schritten
+
+#### Schritt 1 · Voraussetzungen
 - Installierte **[AionUi](https://github.com/iOfficeAI/AionUi)** Desktop-App.
 - **Node.js `>= 20`** im PATH (`node -v` prüfen). Kein `npm install` nötig.
 
-### Schritt 2 · Repository laden
+#### Schritt 2 · Repository laden
 ```bash
 git clone https://github.com/bongoduck/aionui-plugin-loader.git
 cd aionui-plugin-loader
 ```
 *(Oder ZIP unter **Releases** / **Code → Download ZIP** herunterladen und entpacken.)*
 
-### Schritt 3 · Installieren & AionUI neu starten
+#### Schritt 3 · Installieren & AionUI neu starten
 - **Windows (1-Klick)**: Doppelklick auf `scripts/APPLY.cmd` (installiert Loader + 3 Kernmodule und startet AionUI neu). Status: `scripts/STATUS.cmd`, Deinstallation: `scripts/UNINSTALL.cmd`.
 - **Plattformübergreifende CLI (Windows / macOS / Linux)**: 
 ```bash

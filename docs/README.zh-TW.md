@@ -59,18 +59,24 @@
 
 ## 三步驟快速安裝
 
-### 步驟 1 · 前置需求
+### 方式 A · 直接交給 AI 代理安裝（最快）
+直接把本倉庫 GitHub 網址貼給 **AionUI**、**Antigravity**、**Codex CLI** 或 **Claude Code**，並傳送：
+> 請幫我安裝 https://github.com/bongoduck/aionui-plugin-loader：clone 到本機資料夾、確認 Node.js >= 20、檢查安裝腳本後執行 `node src/loader-cli.mjs apply`（若 AionUI 在自訂路徑請自動加上 `--asar`），並回報 status 結果。
+
+### 方式 B · 手動三步驟安裝
+
+#### 步驟 1 · 前置需求
 - 已安裝 **[AionUi](https://github.com/iOfficeAI/AionUi)** 桌面應用程式。
 - 系統 PATH 已安裝 **Node.js `>= 20`**（可用 `node -v` 確認），**免 `npm install`**。
 
-### 步驟 2 · 取得專案
+#### 步驟 2 · 取得專案
 ```bash
 git clone https://github.com/bongoduck/aionui-plugin-loader.git
 cd aionui-plugin-loader
 ```
 *（或直接從 **Releases**／**Code → Download ZIP** 下載並解壓縮。）*
 
-### 步驟 3 · 安裝並重啟 AionUI
+#### 步驟 3 · 安裝並重啟 AionUI
 - **Windows 一鍵安裝**：雙擊 `scripts/APPLY.cmd`（逐位元組校驗 `app.asar`、安裝底座與三大核心模組並重啟 AionUI）；狀態檢視 `scripts/STATUS.cmd`、乾淨移除 `scripts/UNINSTALL.cmd`。
 - **跨平台指令（Windows / macOS / Linux）**：
 ```bash

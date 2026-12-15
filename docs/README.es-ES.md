@@ -59,18 +59,24 @@ Parchea `app.asar` **una sola vez** y después instala, activa, configura o actu
 
 ## Inicio rápido en 3 pasos
 
-### Paso 1 · Requisitos previos
+### Opción A · Deja que tu agente de IA lo instale (más rápido)
+Pega la URL de este repositorio en **AionUI**, **Antigravity**, **Codex CLI** o **Claude Code** y envía:
+> Instala https://github.com/bongoduck/aionui-plugin-loader en este equipo: clónalo localmente, verifica Node.js >= 20, revisa el script, ejecuta `node src/loader-cli.mjs apply` (añadiendo `--asar` si AionUI está en una ruta personalizada) y muestra el resultado de status.
+
+### Opción B · Instalación manual en 3 pasos
+
+#### Paso 1 · Requisitos previos
 - Aplicación de escritorio **[AionUi](https://github.com/iOfficeAI/AionUi)** instalada.
 - **Node.js `>= 20`** disponible en PATH (verificar con `node -v`). No requiere `npm install`.
 
-### Paso 2 · Obtener el repositorio
+#### Paso 2 · Obtener el repositorio
 ```bash
 git clone https://github.com/bongoduck/aionui-plugin-loader.git
 cd aionui-plugin-loader
 ```
 *(O descarga y descomprime el ZIP desde **Releases** / **Code → Download ZIP**.)*
 
-### Paso 3 · Instalar y reiniciar AionUI
+#### Paso 3 · Instalar y reiniciar AionUI
 - **Windows (1 clic)**: Doble clic en `scripts/APPLY.cmd` (instala el cargador + 3 módulos y reinicia AionUI). Estado: `scripts/STATUS.cmd`, desinstalar: `scripts/UNINSTALL.cmd`.
 - **CLI multiplataforma (Windows / macOS / Linux)**: 
 ```bash

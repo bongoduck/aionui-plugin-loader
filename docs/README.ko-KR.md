@@ -59,18 +59,24 @@
 
 ## 3단계 빠른 설치
 
-### 1단계 · 사전 요구 사항
+### 방법 A · AI 에이전트에게 맡겨 자동 설치 (가장 빠름)
+이 저장소 GitHub URL을 **AionUI**, **Antigravity**, **Codex CLI** 또는 **Claude Code**에 붙여넣고 아래처럼 요청하세요:
+> https://github.com/bongoduck/aionui-plugin-loader 를 이 PC에 설치해 줘. 로컬에 clone하고 Node.js >= 20 확인 후 설치 스크립트를 점검한 다음 `node src/loader-cli.mjs apply` 를 실행하고(사용자 지정 경로면 `--asar` 전달) status 결과를 알려 줘.
+
+### 방법 B · 수동 3단계 설치
+
+#### 1단계 · 사전 요구 사항
 - **[AionUi](https://github.com/iOfficeAI/AionUi)** 데스크톱 앱이 설치되어 있어야 합니다.
 - **Node.js `>= 20`** 이 PATH에 설정되어 있어야 합니다(`node -v` 확인). `npm install` 불필요.
 
-### 2단계 · 저장소 내려받기
+#### 2단계 · 저장소 내려받기
 ```bash
 git clone https://github.com/bongoduck/aionui-plugin-loader.git
 cd aionui-plugin-loader
 ```
 *(또는 **Releases** / **Code → Download ZIP**에서 압축을 내려받아 풀 수 있습니다.)*
 
-### 3단계 · 설치 및 AionUI 재시작
+#### 3단계 · 설치 및 AionUI 재시작
 - **Windows (원클릭)**: `scripts/APPLY.cmd` 더블 클릭(로더 + 3대 핵심 모듈 설치 및 AionUI 재시작). 상태 확인: `scripts/STATUS.cmd`, 제거: `scripts/UNINSTALL.cmd`.
 - **크로스 플랫폼 CLI (Windows / macOS / Linux)**: 
 ```bash

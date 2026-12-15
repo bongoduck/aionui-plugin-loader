@@ -59,18 +59,24 @@
 
 ## 3ステップ クイックスタート
 
-### ステップ 1 · 前提条件
+### 方法 A · AI エージェントに任せて自動インストール（最速）
+このリポジトリの URL を **AionUI** / **Antigravity** / **Codex CLI** / **Claude Code** に貼り付けて次を送信してください：
+> https://github.com/bongoduck/aionui-plugin-loader をこのマシンにインストールしてください。ローカルに clone し、Node.js >= 20 を確認、スクリプトを確認後に `node src/loader-cli.mjs apply` を実行し（カスタム配置なら `--asar` を指定）、status 結果を報告してください。
+
+### 方法 B · 手動 3 ステップ導入
+
+#### ステップ 1 · 前提条件
 - **[AionUi](https://github.com/iOfficeAI/AionUi)** デスクトップアプリがインストール済みであること。
 - **Node.js `>= 20`** が PATH にあること（`node -v` で確認）。`npm install` 不要。
 
-### ステップ 2 · リポジトリ取得
+#### ステップ 2 · リポジトリ取得
 ```bash
 git clone https://github.com/bongoduck/aionui-plugin-loader.git
 cd aionui-plugin-loader
 ```
 *（または **Releases** / **Code → Download ZIP** から ZIP を展開してください。）*
 
-### ステップ 3 · インストール＆AionUI 再起動
+#### ステップ 3 · インストール＆AionUI 再起動
 - **Windows（ワンクリック）**：`scripts/APPLY.cmd` をダブルクリック（ローダーと 3 コアモジュールを導入して AionUI を再起動）。状態確認：`scripts/STATUS.cmd`、削除：`scripts/UNINSTALL.cmd`。
 - **クロスプラットフォーム CLI（Windows / macOS / Linux）**：
 ```bash
