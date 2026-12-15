@@ -552,6 +552,16 @@ function aionSafeDeleteHook({ app, userDataDir, codexHomeDir, ipcMain, shell, is
       else fs.rmSync(p, { recursive: true, force: true });
       return { ok: true };
     });
+    reg("aion-safe-delete:clear-ledger", () => {
+      try {
+        const list = readLedger();
+        const kept = list.filter(it => it.stagedPath && fs.existsSync(it.stagedPath));
+        writeLedger(kept);
+        return { ok: true, cleared: list.length - kept.length, remaining: kept.length };
+      } catch (e) {
+        return { ok: false, error: e.message || String(e) };
+      }
+    });
     reg("aion-safe-delete:delete-perm", (_e, targetPath) => {
       const p = path.resolve(String(targetPath || ""));
       if (!isPathWithin(p, resolvedUserData, false)) return { ok: false, error: "Path outside AionUI userData" };
