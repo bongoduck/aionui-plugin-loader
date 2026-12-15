@@ -68,7 +68,7 @@
   <text x="330" y="289" class="t h2" style="font-size:12px">Unified Settings &amp; Safe Mode</text>
   <text x="330" y="303" class="t sub">Drop SAFE_MODE file to bypass all</text>
 
-  <text x="318" y="335" class="mono">loader-settings.json</text>
+  <text x="318" y="335" class="mono">loader-state.json · _settings/&lt;id&gt;.json</text>
 
   <!-- Arrow 2 -> 3 -->
   <line x1="548" y1="219" x2="584" y2="219" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>

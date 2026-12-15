@@ -67,16 +67,29 @@ function initCoreSlashCommandsMain({ app, appPath, ipcMain, userDataDir, isTrust
     return new Promise(resolve => {
       const useCmd = process.platform === "win32" && /\.(cmd|bat)$/i.test(bin);
       const file = useCmd ? "cmd.exe" : bin;
-      const finalArgs = useCmd ? ["/d", "/s", "/c", bin, ...args] : args;
-      execFile(file, finalArgs, { env: buildChildEnv(), windowsHide: true, timeout, maxBuffer: 2 * 1024 * 1024 }, (err, stdout, stderr) => {
-        resolve({
-          ok: !err,
-          code: err ? err.code : 0,
-          stdout: String(stdout || "").trim(),
-          stderr: String(stderr || "").trim(),
-          error: err?.message || null,
-        });
-      });
+      let finalArgs = args;
+      if (useCmd) {
+        const q = s => {
+          const str = String(s ?? "");
+          return /[\s"&|<>^()%]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+        };
+        const cmdLine = [q(bin), ...(args || []).map(q)].join(" ");
+        finalArgs = ["/d", "/s", "/c", `"chcp 65001>nul 2>nul & ${cmdLine}"`];
+      }
+      execFile(
+        file,
+        finalArgs,
+        { env: buildChildEnv(), windowsHide: true, windowsVerbatimArguments: useCmd, timeout, maxBuffer: 2 * 1024 * 1024 },
+        (err, stdout, stderr) => {
+          resolve({
+            ok: !err,
+            code: err ? err.code : 0,
+            stdout: String(stdout || "").trim(),
+            stderr: String(stderr || "").trim(),
+            error: err?.message || null,
+          });
+        }
+      );
     });
   }
 

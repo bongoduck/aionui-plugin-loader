@@ -1,38 +1,139 @@
+<div align="center">
+
 # AionUI Plugin Loader
 
-[English](../README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja-JP.md) | [한국어](README.ko-KR.md) | **Русский** | [Deutsch](README.de-DE.md) | [Español](README.es-ES.md)
+**Лёгкий hot-loading рантайм плагинов без зависимостей для [AionUi](https://github.com/iOfficeAI/AionUi) с полной поддержкой `sandbox: true`**
 
-Лёгкая среда горячей загрузки плагинов для [AionUi](https://github.com/iOfficeAI/AionUi) без внешних зависимостей.
+<p>
+  <a href="https://github.com/bongoduck/aionui-plugin-loader/tags"><img src="https://img.shields.io/github/v/tag/bongoduck/aionui-plugin-loader?label=version&style=flat-square&color=2f6f62" alt="Version"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js >= 20">
+  <img src="https://img.shields.io/badge/dependencies-0-2f9e6f?style=flat-square" alt="Zero Dependencies">
+  <img src="https://img.shields.io/badge/Electron-sandbox%3A%20true-3f4a59?style=flat-square" alt="Electron sandbox: true">
+</p>
 
-Достаточно пропатчить `app.asar` один раз — затем плагины можно устанавливать, отключать и обновлять прямо в папке `<userData>/aionui-plugins/` с полной поддержкой `sandbox: true` в Electron.
+<p>
+  <a href="../README.md">English</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.ja-JP.md">日本語</a> ·
+  <a href="README.ko-KR.md">한국어</a> ·
+  <strong>Русский</strong> ·
+  <a href="README.de-DE.md">Deutsch</a> ·
+  <a href="README.es-ES.md">Español</a>
+</p>
 
-![Обзор AionUI Plugin Loader](assets/preview.svg)
+<br>
+
+<img src="assets/preview.svg" alt="AionUI Plugin Loader" width="900">
+
+</div>
+
+<br>
+
+Патч `app.asar` выполняется **один раз** — дальше плагины устанавливаются, включаются и обновляются прямо из `<userData>/aionui-plugins/` без ослабления песочницы Electron.
+
+> [!IMPORTANT]
+> **Безопасность прежде всего**: preload-скрипты плагинов собираются в главном процессе Electron и передаются через IPC с проверкой `senderFrame`. `sandbox: true` не отключается, внешних `npm`-зависимостей нет.
+
+---
 
 ## Возможности
 
-- **Горячая загрузка с `sandbox: true`**: preload-скрипты собираются в главном процессе и передаются по IPC.
-- **Изоляция сбоев**: ошибка одного плагина не влияет на AionUI и остальные плагины.
-- **Безопасный режим**: пустой файл `SAFE_MODE` в `<userData>/aionui-plugins/` временно отключает все плагины.
-- **Единое хранилище настроек**: автоматическое сохранение параметров `manifest.json`.
+- **Hot-loading с `sandbox: true`** — минимальный байт-верифицированный патч ставится один раз; дальнейшие обновления плагинов не трогают `app.asar`.
+- **Изоляция сбоев** — каждый плагин загружается в собственной границе ошибок и не ломает AionUI.
+- **Безопасный режим (Safe Mode)** — создайте пустой файл `SAFE_MODE` в `<userData>/aionui-plugins/`, чтобы отключить все плагины при следующем запуске.
+- **Единое хранилище настроек** — состояние включения хранится в `loader-state.json`, настройки плагинов — в `_settings/<plugin-id>.json`.
+
+---
 
 ## Встроенные базовые модули (`core-plugins/`)
 
 | Модуль | Назначение |
 |---|---|
-| **`core-workspace-tree-ux`** | Клик по всей строке папки в дереве файлов, кнопки «Развернуть / Свернуть всё», сброс фильтра по `Esc`. |
-| **`core-safe-delete-guard`** | Безопасная очистка осиротевших файлов сессий при удалении чата (Корзина или карантин, защита NTFS junction). |
-| **`core-slash-commands`** | Палитра команд `/` прямо над полем ввода чата (`/compact`, `/usage`, `/status`, `/sessions`). |
+| **`core-workspace-tree-ux`** | Клик по всей строке папки в дереве файлов, кнопки **Развернуть всё / Свернуть всё**, сброс поиска по `Esc`. |
+| **`core-safe-delete-guard`** | Очистка осиротевших `aionrs-sessions` и `session-skills/user_*/<id>` при удалении чата (Корзина ОС по умолчанию или Карантин с автоочисткой), безопасное отвязывание NTFS-связей Windows, чистка индекса Codex и журнал операций. |
+| **`core-slash-commands`** | Нативная палитра `/` команд над полем ввода (`/compact`, `/compact --idle`, `/undo-compact`, `/usage`, `/status`, `/sessions`) без конфликта с CLI-агентами. |
 
-## Быстрая установка (Node.js >= 20, без `npm install`)
+---
 
-- Windows: запустите `scripts/APPLY.cmd` (`STATUS.cmd` для проверки, `UNINSTALL.cmd` для удаления).
-- CLI: `node src/loader-cli.mjs apply` / `status` / `uninstall`
+## Быстрый старт за 3 шага
 
-## Совместимые плагины
+### Шаг 1 · Требования
+- Установленное настольное приложение **[AionUi](https://github.com/iOfficeAI/AionUi)**.
+- **Node.js `>= 20`** в PATH (проверьте через `node -v`). `npm install` не требуется.
 
-- [`aionui-quota-sidebar`](https://github.com/bongoduck/aionui-quota-sidebar) — Панель квот ИИ-провайдеров в реальном времени (13 языков)
-- [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control) — Нативный центр управления (Ollama, потоковая рабочая область, обновление CLI в один клик, каталог расширений)
+### Шаг 2 · Получить проект
+```bash
+git clone https://github.com/bongoduck/aionui-plugin-loader.git
+cd aionui-plugin-loader
+```
+*(Или скачайте и распакуйте ZIP из **Releases** / **Code → Download ZIP**.)*
+
+### Шаг 3 · Установить и перезапустить AionUI
+- **Windows (в 1 клик)**: Двойной клик по `scripts/APPLY.cmd` (проверяет `app.asar` побайтово, ставит загрузчик + 3 модуля и перезапускает AionUI). Статус: `scripts/STATUS.cmd`, удаление: `scripts/UNINSTALL.cmd`.
+- **Кроссплатформенный CLI (Windows / macOS / Linux)**: 
+```bash
+node src/loader-cli.mjs apply
+node src/loader-cli.mjs apply --no-core
+node src/loader-cli.mjs status
+node src/loader-cli.mjs uninstall
+```
+
+> [!TIP]
+> **После обновления AionUI**: просто запустите `APPLY.cmd` (или `node src/loader-cli.mjs apply`) один раз — все плагины и настройки сохраняются.
+
+---
+
+## Поддержка платформ
+
+| Платформа | Статус | Примечания |
+|---|---|---|
+| **Windows 11 (x64)** | Проверено | Протестировано на AionUI 2.2.2 (обычная и portable-установка, проверка прав записи) |
+| **macOS** | Экспериментально | Включает автоматический ad-hoc `codesign` после патча `app.asar` |
+| **Linux** | Экспериментально | Автопоиск `/opt/AionUi` и ручное указание `--asar` |
+
+---
+
+## FAQ и решение проблем
+
+<details>
+<summary><strong>Расширенные флаги CLI и пути</strong></summary>
+
+```bash
+node src/loader-cli.mjs apply --no-core
+node src/loader-cli.mjs apply --asar "/path/to/AionUi/resources/app.asar"
+node src/loader-cli.mjs apply --user-data "/path/to/userData" --no-relaunch
+```
+
+</details>
+
+<details>
+<summary><strong>Аварийное отключение (Safe Mode)</strong></summary>
+
+Создайте пустой файл `<userData>/aionui-plugins/SAFE_MODE` и перезапустите AionUI — все плагины будут безопасно пропущены без потери настроек.
+
+</details>
+
+<details>
+<summary><strong>Права доступа в Program Files (Windows)</strong></summary>
+
+Если AionUI установлен в `C:\Program Files\`, запустите `APPLY.cmd` от имени администратора.
+
+</details>
+
+---
+
+## Экосистема репозиториев
+
+| Репозиторий | Роль | Ключевые возможности |
+|---|---|---|
+| **`aionui-plugin-loader`** *(этот репозиторий)* | Базовый рантайм | Hot-loader с поддержкой `sandbox: true` + UX дерева файлов, Safe Delete Guard, `/` слэш-команды |
+| [`aionui-quota-sidebar`](https://github.com/bongoduck/aionui-quota-sidebar) | Монитор квот | Панель квот AI в реальном времени, автовысота, подсветка сброса сегодня, drag-and-drop, 13 языков |
+| [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control) | Центр управления | Нативный хаб: Ollama GPU, потоковый верстак, чаты и задачи, обновление CLI в 1 клик, настройки плагинов и Safe Delete, 13 языков + RTL |
+
+---
 
 ## Лицензия
 
-[MIT](../LICENSE)
+Распространяется под лицензией [GNU General Public License v3.0 (GPL-3.0)](../LICENSE).

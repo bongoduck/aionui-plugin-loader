@@ -1,38 +1,139 @@
+<div align="center">
+
 # AionUI Plugin Loader
 
-[English](../README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja-JP.md) | [한국어](README.ko-KR.md) | [Русский](README.ru-RU.md) | [Deutsch](README.de-DE.md) | **Español**
+**Runtime de plugins hot-loadable sin dependencias y compatible con sandbox para [AionUi](https://github.com/iOfficeAI/AionUi)**
 
-Entorno de ejecución ligero y sin dependencias para cargar complementos en caliente en [AionUi](https://github.com/iOfficeAI/AionUi).
+<p>
+  <a href="https://github.com/bongoduck/aionui-plugin-loader/tags"><img src="https://img.shields.io/github/v/tag/bongoduck/aionui-plugin-loader?label=version&style=flat-square&color=2f6f62" alt="Version"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js >= 20">
+  <img src="https://img.shields.io/badge/dependencies-0-2f9e6f?style=flat-square" alt="Zero Dependencies">
+  <img src="https://img.shields.io/badge/Electron-sandbox%3A%20true-3f4a59?style=flat-square" alt="Electron sandbox: true">
+</p>
 
-Parchea `app.asar` una sola vez y gestiona complementos directamente desde `<userData>/aionui-plugins/` manteniendo intacto el modo `sandbox: true` de Electron.
+<p>
+  <a href="../README.md">English</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.ja-JP.md">日本語</a> ·
+  <a href="README.ko-KR.md">한국어</a> ·
+  <a href="README.ru-RU.md">Русский</a> ·
+  <a href="README.de-DE.md">Deutsch</a> ·
+  <strong>Español</strong>
+</p>
 
-![Resumen de AionUI Plugin Loader](assets/preview.svg)
+<br>
+
+<img src="assets/preview.svg" alt="AionUI Plugin Loader" width="900">
+
+</div>
+
+<br>
+
+Parchea `app.asar` **una sola vez** y después instala, activa, configura o actualiza plugins directamente en `<userData>/aionui-plugins/` manteniendo intacto `sandbox: true` de Electron.
+
+> [!IMPORTANT]
+> **Seguridad ante todo**: el código preload se empaqueta en el proceso principal de Electron y se entrega vía IPC con validación `senderFrame`. Sin desactivar `sandbox: true` y con cero dependencias `npm`.
+
+---
 
 ## Características
 
-- **Carga en caliente compatible con `sandbox: true`**: empaqueta scripts preload en el proceso principal mediante IPC.
-- **Aislamiento de fallos**: un error en un complemento no afecta a AionUI ni a otros complementos.
-- **Modo seguro**: crea un archivo vacío `SAFE_MODE` en `<userData>/aionui-plugins/` para desactivar todos los complementos temporalmente.
-- **Ajustes unificados**: guarda el estado y preferencias de `manifest.json` automáticamente.
+- **Hot-loading seguro con `sandbox: true`** — Parche único verificado byte a byte; las futuras actualizaciones de plugins no vuelven a reempaquetar `app.asar`.
+- **Aislamiento de fallos** — Cada plugin se carga en su propio límite de error sin bloquear AionUI.
+- **Modo seguro (Safe Mode)** — Crea un archivo vacío `SAFE_MODE` en `<userData>/aionui-plugins/` para omitir todos los plugins al iniciar.
+- **Configuración unificada** — El estado se guarda en `loader-state.json` y las preferencias por plugin en `_settings/<plugin-id>.json`.
 
-## Módulos principales incluidos (`core-plugins/`)
+---
 
-| Módulo | Función |
+## Módulos integrados (`core-plugins/`)
+
+| Módulo | Descripción |
 |---|---|
-| **`core-workspace-tree-ux`** | Clic en toda la fila de carpeta, botones Expandir/Contraer todo y `Esc` para limpiar la búsqueda. |
-| **`core-safe-delete-guard`** | Limpia archivos de sesión huérfanos al borrar chats (Papelera o Cuarentena, seguro con junctions NTFS). |
-| **`core-slash-commands`** | Paleta nativa de comandos `/` sobre la caja de texto del chat (`/compact`, `/usage`, `/status`, `/sessions`). |
+| **`core-workspace-tree-ux`** | Clic en fila completa en el árbol de archivos, botones **Expandir / Contraer todo** y `Esc` para limpiar búsqueda. |
+| **`core-safe-delete-guard`** | Limpia `aionrs-sessions` y `session-skills/user_*/<id>` huérfanos al borrar chats (Papelera por defecto o Cuarentena), desvincula junctions NTFS de Windows con seguridad, limpia índices Codex sin uso y mantiene registro. |
+| **`core-slash-commands`** | Paleta nativa `/` sobre la caja de chat (`/compact`, `/usage`, `/status`, `/sessions`) sin interferir con comandos CLI nativos. |
 
-## Inicio rápido (Node.js >= 20, sin `npm install`)
+---
 
-- Windows: doble clic en `scripts/APPLY.cmd` (`STATUS.cmd` / `UNINSTALL.cmd`).
-- CLI: `node src/loader-cli.mjs apply` / `status` / `uninstall`
+## Inicio rápido en 3 pasos
 
-## Complementos relacionados
+### Paso 1 · Requisitos previos
+- Aplicación de escritorio **[AionUi](https://github.com/iOfficeAI/AionUi)** instalada.
+- **Node.js `>= 20`** disponible en PATH (verificar con `node -v`). No requiere `npm install`.
 
-- [`aionui-quota-sidebar`](https://github.com/bongoduck/aionui-quota-sidebar) — Barra lateral de cuotas de IA multiproveedor (13 idiomas)
-- [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control) — Mission Control nativo (Ollama, mesa de trabajo en streaming, actualizador CLI en un clic y centro de extensiones)
+### Paso 2 · Obtener el repositorio
+```bash
+git clone https://github.com/bongoduck/aionui-plugin-loader.git
+cd aionui-plugin-loader
+```
+*(O descarga y descomprime el ZIP desde **Releases** / **Code → Download ZIP**.)*
+
+### Paso 3 · Instalar y reiniciar AionUI
+- **Windows (1 clic)**: Doble clic en `scripts/APPLY.cmd` (instala el cargador + 3 módulos y reinicia AionUI). Estado: `scripts/STATUS.cmd`, desinstalar: `scripts/UNINSTALL.cmd`.
+- **CLI multiplataforma (Windows / macOS / Linux)**: 
+```bash
+node src/loader-cli.mjs apply
+node src/loader-cli.mjs apply --no-core
+node src/loader-cli.mjs status
+node src/loader-cli.mjs uninstall
+```
+
+> [!TIP]
+> **Tras actualizar AionUI**: ejecuta `APPLY.cmd` (o `node src/loader-cli.mjs apply`) una vez para reconectar el cargador; tus plugins y ajustes permanecen intactos.
+
+---
+
+## Plataformas compatibles
+
+| Plataforma | Estado | Notas |
+|---|---|---|
+| **Windows 11 (x64)** | Verificado | Probado en AionUI 2.2.2 (estándar y portable, incluye control de permisos) |
+| **macOS** | Experimental | Incluye firma ad-hoc `codesign` tras parchear `app.asar` |
+| **Linux** | Experimental | Detecta `/opt/AionUi` y admite `--asar` personalizado |
+
+---
+
+## Preguntas frecuentes y solución de problemas
+
+<details>
+<summary><strong>Opciones CLI avanzadas y rutas personalizadas</strong></summary>
+
+```bash
+node src/loader-cli.mjs apply --no-core
+node src/loader-cli.mjs apply --asar "/path/to/AionUi/resources/app.asar"
+node src/loader-cli.mjs apply --user-data "/path/to/userData" --no-relaunch
+```
+
+</details>
+
+<details>
+<summary><strong>Omisión de emergencia (Safe Mode)</strong></summary>
+
+Crea el archivo vacío `<userData>/aionui-plugins/SAFE_MODE` y reinicia AionUI para omitir todos los plugins sin perder configuraciones.
+
+</details>
+
+<details>
+<summary><strong>Permisos en Program Files (Windows)</strong></summary>
+
+Si AionUI está instalado en `C:\Program Files\`, ejecuta `APPLY.cmd` como administrador.
+
+</details>
+
+---
+
+## Ecosistema complementario
+
+| Repositorio | Rol | Destacado |
+|---|---|---|
+| **`aionui-plugin-loader`** *(este repo)* | Runtime base | Hot-loader compatible con `sandbox: true` + árbol de archivos, Safe Delete Guard y comandos `/` |
+| [`aionui-quota-sidebar`](https://github.com/bongoduck/aionui-quota-sidebar) | Monitor de cuotas | Barra lateral multi-proveedor en tiempo real, altura automática, resaltado de reinicio hoy, reordenación por arrastre, 13 idiomas |
+| [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control) | Centro de control | Hub nativo completo: Ollama GPU, banco de trabajo streaming, chats y tareas, actualizador CLI en 1 clic, gestor de plugins y Safe Delete, 13 idiomas + RTL |
+
+---
 
 ## Licencia
 
-[MIT](../LICENSE)
+Licenciado bajo [GNU General Public License v3.0 (GPL-3.0)](../LICENSE).

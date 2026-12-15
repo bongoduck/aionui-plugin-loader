@@ -1,38 +1,139 @@
+<div align="center">
+
 # AionUI Plugin Loader
 
-[English](../README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | **日本語** | [한국어](README.ko-KR.md) | [Русский](README.ru-RU.md) | [Deutsch](README.de-DE.md) | [Español](README.es-ES.md)
+**[AionUi](https://github.com/iOfficeAI/AionUi) 向けゼロ依存・サンドボックス対応ホットロード基盤**
 
-[AionUi](https://github.com/iOfficeAI/AionUi) 向けの軽量・ゼロ依存ホットロードプラグインランタイムです。
+<p>
+  <a href="https://github.com/bongoduck/aionui-plugin-loader/tags"><img src="https://img.shields.io/github/v/tag/bongoduck/aionui-plugin-loader?label=version&style=flat-square&color=2f6f62" alt="Version"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js >= 20">
+  <img src="https://img.shields.io/badge/dependencies-0-2f9e6f?style=flat-square" alt="Zero Dependencies">
+  <img src="https://img.shields.io/badge/Electron-sandbox%3A%20true-3f4a59?style=flat-square" alt="Electron sandbox: true">
+</p>
 
-`app.asar` へのパッチは一度だけで済み、以降は `<userData>/aionui-plugins/` フォルダから Electron 標準の `sandbox: true` を維持したままプラグインを追加・切替・更新できます。
+<p>
+  <a href="../README.md">English</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <strong>日本語</strong> ·
+  <a href="README.ko-KR.md">한국어</a> ·
+  <a href="README.ru-RU.md">Русский</a> ·
+  <a href="README.de-DE.md">Deutsch</a> ·
+  <a href="README.es-ES.md">Español</a>
+</p>
 
-![AionUI Plugin Loader 概要](assets/preview.svg)
+<br>
+
+<img src="assets/preview.svg" alt="AionUI Plugin Loader" width="900">
+
+</div>
+
+<br>
+
+`app.asar` への適用は**初回 1 回だけ**。以後は Electron 標準の `sandbox: true` を維持したまま `<userData>/aionui-plugins/` からプラグインを追加・切替・更新できます。
+
+> [!IMPORTANT]
+> **セキュリティ重視**：preload スクリプトは Electron メインプロセスでバンドルし、`senderFrame` 検証済み IPC で配信。`sandbox: true` は無効化せず、外部 `npm` 依存もゼロです。
+
+---
 
 ## 主な機能
 
-- **サンドボックス対応ホットロード**：メインプロセス側で preload をバンドルし IPC 経由で読み込むため、`sandbox: true` を無効化しません。
-- **プラグイン単位の障害分離**：1 つのプラグインでエラーが発生しても AionUI 本体や他プラグインへ波及しません。
-- **セーフモード**：`<userData>/aionui-plugins/` に空の `SAFE_MODE` ファイルを置くだけで全プラグインを一時停止できます。
-- **統合設定ストア**：有効状態と `manifest.json` 設定を `loader-settings.json` に自動保存します。
+- **`sandbox: true` 対応ホットロード** — バイト単位検証付き ASAR 再パックは初回のみ。以降のプラグイン更新では `app.asar` を触りません。
+- **プラグイン単位の障害分離** — 各プラグインを独立したエラー境界で読み込み、異常時も AionUI 本体を止めません。
+- **セーフモード** — `<userData>/aionui-plugins/` に空の `SAFE_MODE` ファイルを作成すると次回起動時に全プラグインをスキップします。
+- **統合設定ストア** — 有効／無効は `loader-state.json`、各プラグイン設定は `_settings/<plugin-id>.json` に保存されます。
 
-## 同梱コアモジュール（`core-plugins/`）
+---
 
-| モジュール | 機能 |
+## 標準コアモジュール（`core-plugins/`）
+
+| モジュール | 機能概要 |
 |---|---|
-| **`core-workspace-tree-ux`** | ワークスペースツリーの行全体クリック開閉、すべて展開／折りたたみボタン、`Esc` 検索クリア。 |
-| **`core-safe-delete-guard`** | 会話削除時の孤立セッション整理（標準はゴミ箱移動／隔離フォルダ選択可、NTFS ジャンクション保護）。 |
-| **`core-slash-commands`** | チャット入力欄上にネイティブ `/` コマンドパレット（`/compact`, `/usage`, `/status`, `/sessions` など）を表示。 |
+| **`core-workspace-tree-ux`** | ファイルツリー行全体クリック、**すべて展開／折りたたみ**ボタン、`Esc` での検索クリア。 |
+| **`core-safe-delete-guard`** | 会話削除時に孤立した `aionrs-sessions` と `session-skills/user_*/<id>` を自動整理（標準はごみ箱、隔離モード選択可）。Windows NTFS ジャンクションを安全に解除し、未使用 Codex 索引も整理します。 |
+| **`core-slash-commands`** | チャット入力欄上にネイティブ `/` コマンドパレット（`/compact`、`/usage`、`/status`、`/sessions` 等）を追加。 |
 
-## クイックスタート（Node.js >= 20、`npm install` 不要）
+---
 
-- Windows：`scripts/APPLY.cmd` をダブルクリック（`STATUS.cmd` で状態確認、`UNINSTALL.cmd` で解除）。
-- CLI：`node src/loader-cli.mjs apply` / `status` / `uninstall`
+## 3ステップ クイックスタート
 
-## 関連プラグイン
+### ステップ 1 · 前提条件
+- **[AionUi](https://github.com/iOfficeAI/AionUi)** デスクトップアプリがインストール済みであること。
+- **Node.js `>= 20`** が PATH にあること（`node -v` で確認）。`npm install` 不要。
 
-- [`aionui-quota-sidebar`](https://github.com/bongoduck/aionui-quota-sidebar) — マルチプロバイダー AI クォータ監視サイドバー（13 言語対応）
-- [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control) — ネイティブ統合ミッションコントロール（Ollama 管理・ストリーミング作業台・ワンクリック更新・拡張ハブ）
+### ステップ 2 · リポジトリ取得
+```bash
+git clone https://github.com/bongoduck/aionui-plugin-loader.git
+cd aionui-plugin-loader
+```
+*（または **Releases** / **Code → Download ZIP** から ZIP を展開してください。）*
+
+### ステップ 3 · インストール＆AionUI 再起動
+- **Windows（ワンクリック）**：`scripts/APPLY.cmd` をダブルクリック（ローダーと 3 コアモジュールを導入して AionUI を再起動）。状態確認：`scripts/STATUS.cmd`、削除：`scripts/UNINSTALL.cmd`。
+- **クロスプラットフォーム CLI（Windows / macOS / Linux）**：
+```bash
+node src/loader-cli.mjs apply
+node src/loader-cli.mjs apply --no-core
+node src/loader-cli.mjs status
+node src/loader-cli.mjs uninstall
+```
+
+> [!TIP]
+> **AionUI 本体アップデート後**：`APPLY.cmd`（または `node src/loader-cli.mjs apply`）を 1 回再実行するだけで再接続でき、全プラグインと設定は保持されます。
+
+---
+
+## 対応プラットフォーム
+
+| プラットフォーム | ステータス | 備考 |
+|---|---|---|
+| **Windows 11 (x64)** | 検証済み | 標準／ポータブル版 AionUI 2.2.2 で動作確認済み（書き込み権限チェック付） |
+| **macOS** | 実験的サポート | `app.asar` 更新後に ad-hoc `codesign` を自動実行 |
+| **Linux** | 実験的サポート | `/opt/AionUi` 自動検出および `--asar` 指定に対応 |
+
+---
+
+## FAQ・トラブルシューティング
+
+<details>
+<summary><strong>高度な CLI オプションとカスタムパス</strong></summary>
+
+```bash
+node src/loader-cli.mjs apply --no-core
+node src/loader-cli.mjs apply --asar "/path/to/AionUi/resources/app.asar"
+node src/loader-cli.mjs apply --user-data "/path/to/userData" --no-relaunch
+```
+
+</details>
+
+<details>
+<summary><strong>緊急バイパス（Safe Mode）</strong></summary>
+
+起動問題が発生した場合は `<userData>/aionui-plugins/SAFE_MODE`（空ファイル）を作成して再起動してください。設定を消さずに全プラグインを停止できます。
+
+</details>
+
+<details>
+<summary><strong>Windows 権限エラーの対処</strong></summary>
+
+`C:\Program Files\` 配下にインストールされている場合は `APPLY.cmd` を管理者として実行してください。
+
+</details>
+
+---
+
+## コンパニオン・エコシステム
+
+| リポジトリ | 役割 | 主な機能 |
+|---|---|---|
+| **`aionui-plugin-loader`** *(本リポジトリ)* | コア基盤 | `sandbox: true` 対応ホットローダー＋ツリー UX・安全削除・`/` スラッシュコマンド |
+| [`aionui-quota-sidebar`](https://github.com/bongoduck/aionui-quota-sidebar) | クォータ監視 | マルチプロバイダ AI クォータサイドバー、自動高さ調整、当日リセット強調、ドラッグ並び替え、13 言語 |
+| [`aionui-mission-control`](https://github.com/bongoduck/aionui-mission-control) | ミッションコントロール | ネイティブ統合ハブ：ローカル Ollama GPU 管理、ストリーミング作業台、会話＆タスク、ワンクリック更新、プラグイン＆安全削除管理、13 言語＋RTL |
+
+---
 
 ## ライセンス
 
-[MIT](../LICENSE)
+[GNU General Public License v3.0 (GPL-3.0)](../LICENSE) の下でライセンスされています。

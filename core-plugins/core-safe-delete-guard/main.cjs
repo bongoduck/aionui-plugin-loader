@@ -29,6 +29,51 @@ function aionSafeDeleteHook({ app, userDataDir, codexHomeDir, ipcMain, shell, is
     try { return fs.lstatSync(p).isSymbolicLink(); } catch { return false; }
   }
 
+  function isPathWithin(targetPath, baseDir, allowEqual = false) {
+    if (!targetPath || !baseDir) return false;
+    const normTarget = path.resolve(String(targetPath));
+    const normBase = path.resolve(String(baseDir));
+    const cmpTarget = process.platform === "win32" ? normTarget.toLowerCase() : normTarget;
+    const cmpBase = process.platform === "win32" ? normBase.toLowerCase() : normBase;
+    const rel = path.relative(cmpBase, cmpTarget);
+    if (rel === "") return Boolean(allowEqual);
+    return !rel.startsWith("..") && !path.isAbsolute(rel);
+  }
+
+  function unlinkLinkSafe(linkPath) {
+    try {
+      fs.unlinkSync(linkPath);
+      return true;
+    } catch (e) {
+      if (e && (e.code === "EPERM" || e.code === "EISDIR")) {
+        try {
+          fs.rmdirSync(linkPath);
+          return true;
+        } catch {}
+      }
+      return false;
+    }
+  }
+
+  function unlinkNestedLinks(dirPath) {
+    let removed = 0;
+    try {
+      const st = fs.lstatSync(dirPath);
+      if (st.isSymbolicLink() || !st.isDirectory()) return 0;
+      for (const ent of fs.readdirSync(dirPath, { withFileTypes: true })) {
+        const full = path.join(dirPath, ent.name);
+        let childSt;
+        try { childSt = fs.lstatSync(full); } catch { continue; }
+        if (childSt.isSymbolicLink()) {
+          if (unlinkLinkSafe(full)) removed++;
+        } else if (childSt.isDirectory()) {
+          removed += unlinkNestedLinks(full);
+        }
+      }
+    } catch {}
+    return removed;
+  }
+
   function calcSizeBytes(p) {
     try {
       const st = fs.lstatSync(p);
@@ -51,7 +96,7 @@ function aionSafeDeleteHook({ app, userDataDir, codexHomeDir, ipcMain, shell, is
     } catch (e) {
       if (e.code === "EXDEV" || e.code === "EPERM" || e.code === "EBUSY") {
         try {
-          fs.cpSync(src, dst, { recursive: true, force: true });
+          fs.cpSync(src, dst, { recursive: true, force: true, verbatimSymlinks: true });
           fs.rmSync(src, { recursive: true, force: true });
           return true;
         } catch {
@@ -69,16 +114,35 @@ function aionSafeDeleteHook({ app, userDataDir, codexHomeDir, ipcMain, shell, is
     return [];
   }
 
+  function writeLedger(list) {
+    fs.mkdirSync(hookDir, { recursive: true });
+    const tmp = ledgerPath + ".tmp";
+    fs.writeFileSync(tmp, JSON.stringify(list.slice(0, 120), null, 2) + "\n", "utf8");
+    fs.renameSync(tmp, ledgerPath);
+  }
+
   function appendLedger(entry) {
     try {
-      fs.mkdirSync(hookDir, { recursive: true });
       const list = readLedger();
       list.unshift(entry);
-      const trimmed = list.slice(0, 120);
-      const tmp = ledgerPath + ".tmp";
-      fs.writeFileSync(tmp, JSON.stringify(trimmed, null, 2) + "\n", "utf8");
-      fs.renameSync(tmp, ledgerPath);
+      writeLedger(list);
     } catch {}
+  }
+
+  function findSessionSkillDirs(convId) {
+    const base = path.join(aionuiDir, "session-skills");
+    if (!fs.existsSync(base)) return [];
+    const found = [];
+    const direct = path.join(base, convId);
+    if (fs.existsSync(direct)) found.push(direct);
+    try {
+      for (const ent of fs.readdirSync(base, { withFileTypes: true })) {
+        if (!ent.isDirectory() || ent.name === convId) continue;
+        const nested = path.join(base, ent.name, convId);
+        if (fs.existsSync(nested)) found.push(nested);
+      }
+    } catch {}
+    return found;
   }
 
   function cleanCodexIndex(sessionId) {
@@ -169,13 +233,13 @@ function aionSafeDeleteHook({ app, userDataDir, codexHomeDir, ipcMain, shell, is
       });
     }
 
-    const skDir = path.join(aionuiDir, "session-skills", id);
-    if (fs.existsSync(skDir)) {
+    const skDirs = findSessionSkillDirs(id);
+    for (let idx = 0; idx < skDirs.length; idx++) {
+      const skDir = skDirs[idx];
       if (isReparseOrLink(skDir)) {
-        try {
-          fs.unlinkSync(skDir);
+        if (unlinkLinkSafe(skDir)) {
           appendLedger({
-            id: `${Date.now()}-${id}-link`,
+            id: `${Date.now()}-${id}-link-${idx}`,
             time: new Date().toISOString(),
             convId: id,
             convName: deletedItem.name,
@@ -188,13 +252,15 @@ function aionSafeDeleteHook({ app, userDataDir, codexHomeDir, ipcMain, shell, is
             sizeBytes: 0,
             restorable: false,
           });
-        } catch {}
+        }
       } else {
+        const unlinkedChildren = unlinkNestedLinks(skDir);
+        const suffix = unlinkedChildren > 0 ? `; ${unlinkedChildren} nested skill junction(s) unlinked safely` : "";
         candidates.push({
           path: skDir,
-          label: "session-skills",
+          label: skDirs.length > 1 ? `session-skills-${idx}` : "session-skills",
           role: "Session Skills Folder (session-skills)",
-          reason: "Source conversation deleted (orphaned skill folder)",
+          reason: `Source conversation deleted (orphaned skill folder${suffix})`,
         });
       }
     }
@@ -390,35 +456,97 @@ function aionSafeDeleteHook({ app, userDataDir, codexHomeDir, ipcMain, shell, is
     };
     reg("aion-safe-delete:list", () => listArtifacts());
     reg("aion-safe-delete:open-folder", async (_e, targetPath) => {
-      const p = targetPath ? path.resolve(String(targetPath)) : stagingRoot;
-      const dir = fs.existsSync(p) && fs.lstatSync(p).isFile() ? path.dirname(p) : p;
-      fs.mkdirSync(dir, { recursive: true });
-      if (shell?.openPath) await shell.openPath(dir);
-      return { ok: true };
+      if (!targetPath) {
+        fs.mkdirSync(stagingRoot, { recursive: true });
+        if (shell?.openPath) await shell.openPath(stagingRoot);
+        return { ok: true, openedPath: stagingRoot, existed: true };
+      }
+      const p = path.resolve(String(targetPath));
+      if (!isPathWithin(p, resolvedUserData, true)) {
+        return { ok: false, error: "Path outside AionUI userData" };
+      }
+      if (fs.existsSync(p)) {
+        const dir = fs.lstatSync(p).isFile() ? path.dirname(p) : p;
+        if (shell?.openPath) await shell.openPath(dir);
+        return { ok: true, openedPath: dir, existed: true };
+      }
+      // Never recreate deleted directories; walk up to the nearest existing parent inside userData
+      let cur = path.dirname(p);
+      while (cur && isPathWithin(cur, resolvedUserData, true)) {
+        if (fs.existsSync(cur)) {
+          if (shell?.openPath) await shell.openPath(cur);
+          return { ok: true, openedPath: cur, existed: false };
+        }
+        const next = path.dirname(cur);
+        if (next === cur) break;
+        cur = next;
+      }
+      fs.mkdirSync(stagingRoot, { recursive: true });
+      if (shell?.openPath) await shell.openPath(stagingRoot);
+      return { ok: true, openedPath: stagingRoot, existed: false };
     });
     reg("aion-safe-delete:restore", (_e, stagedPath, originalPath) => {
-      if (!stagedPath || !originalPath || !fs.existsSync(stagedPath)) return { ok: false, error: "File not found in quarantine" };
-      const ok = moveRobust(stagedPath, originalPath);
-      return ok ? { ok: true } : { ok: false, error: "Restore move failed" };
+      if (!stagedPath || !originalPath) return { ok: false, error: "Missing restore path" };
+      const sp = path.resolve(String(stagedPath));
+      const op = path.resolve(String(originalPath));
+      if (!isPathWithin(sp, stagingRoot, false)) return { ok: false, error: "Staged path outside quarantine" };
+      if (!isPathWithin(op, resolvedUserData, false)) return { ok: false, error: "Restore target outside AionUI userData" };
+      if (!fs.existsSync(sp)) return { ok: false, error: "File not found in quarantine" };
+      if (fs.existsSync(op)) return { ok: false, error: "Destination already exists (refusing to overwrite)" };
+      const ok = moveRobust(sp, op);
+      if (!ok) return { ok: false, error: "Restore move failed" };
+      try {
+        const list = readLedger();
+        let changed = false;
+        const cmpSp = process.platform === "win32" ? sp.toLowerCase() : sp;
+        for (const it of list) {
+          const itemSp = it.stagedPath ? path.resolve(String(it.stagedPath)) : "";
+          if (itemSp && (process.platform === "win32" ? itemSp.toLowerCase() : itemSp) === cmpSp) {
+            it.action = "restored";
+            it.restorable = false;
+            it.restoredAt = new Date().toISOString();
+            changed = true;
+          }
+        }
+        if (changed) writeLedger(list);
+      } catch {}
+      try {
+        const stageDir = path.dirname(sp);
+        if (isPathWithin(stageDir, stagingRoot, false) && fs.existsSync(stageDir)) {
+          const rem = fs.readdirSync(stageDir).filter(n => n !== "manifest.json" && n !== "restore.mjs");
+          if (rem.length === 0) fs.rmSync(stageDir, { recursive: true, force: true });
+        }
+      } catch {}
+      return { ok: true };
     });
     reg("aion-safe-delete:trash-item", async (_e, targetPath) => {
       const p = path.resolve(String(targetPath || ""));
-      if (!p.startsWith(resolvedUserData)) return { ok: false, error: "Path outside AionUI userData" };
+      if (!isPathWithin(p, resolvedUserData, false)) return { ok: false, error: "Path outside AionUI userData" };
       if (!fs.existsSync(p)) return { ok: false, error: "Not found" };
+      if (isReparseOrLink(p)) {
+        unlinkLinkSafe(p);
+        return { ok: true };
+      }
+      unlinkNestedLinks(p);
       if (shell?.trashItem) await shell.trashItem(p);
       else fs.rmSync(p, { recursive: true, force: true });
       return { ok: true };
     });
     reg("aion-safe-delete:delete-perm", (_e, targetPath) => {
       const p = path.resolve(String(targetPath || ""));
-      if (!p.startsWith(resolvedUserData)) return { ok: false, error: "Path outside AionUI userData" };
+      if (!isPathWithin(p, resolvedUserData, false)) return { ok: false, error: "Path outside AionUI userData" };
       if (!fs.existsSync(p)) return { ok: false, error: "Not found" };
+      if (isReparseOrLink(p)) {
+        unlinkLinkSafe(p);
+        return { ok: true };
+      }
+      unlinkNestedLinks(p);
       fs.rmSync(p, { recursive: true, force: true });
       return { ok: true };
     });
   }
 
-  return { start, scanOnce, pruneOldQuarantine, listArtifacts, cleanCodexIndex, isReparseOrLink, moveRobust };
+  return { start, scanOnce, pruneOldQuarantine, listArtifacts, cleanCodexIndex, isReparseOrLink, isPathWithin, unlinkNestedLinks, findSessionSkillDirs, moveRobust };
 }
 
 module.exports = function init(ctx) {
