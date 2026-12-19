@@ -238,6 +238,7 @@ try {
 
       db.close();
       console.log("[5] Core Safe Delete Guard (trash, quarantine, user_* skills + junction safety, boundary & restore): PASS");
+      await require("./normalizer.test.cjs")();
       console.log("PLUGIN_LOADER_TESTS_PASSED");
     } finally {
       fs.rmSync(sdTmp, { recursive: true, force: true });
