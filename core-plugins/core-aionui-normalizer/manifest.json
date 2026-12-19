@@ -1,14 +1,14 @@
 {
   "id": "core-aionui-normalizer",
   "name": "Core: Conversation Normalizer",
-  "version": "0.1.1",
-  "description": "Refresh the opened conversation's runtime model display and normalize Windows workspace spelling through the host API, with a private restoration journal.",
+  "version": "0.1.5",
+  "description": "Refresh saved conversation model settings and normalize native history grouping inputs without changing persisted workspace metadata.",
   "author": "AionUI Community",
   "main": "main.cjs",
   "preload": "preload.cjs",
   "enabledByDefault": true,
   "settings": [
     { "key": "refreshModelOnOpen", "type": "boolean", "default": true, "label": "Refresh runtime model display when opening a conversation" },
-    { "key": "normalizeWorkspaceOnOpen", "type": "boolean", "default": false, "label": "Normalize Windows workspace spelling when opening a conversation (opt-in)" }
+    { "key": "normalizeWorkspaceOnOpen", "type": "boolean", "default": false, "label": "Normalize workspace history grouping on every refresh (opt-in)" }
   ]
 }

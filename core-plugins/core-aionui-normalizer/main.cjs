@@ -1,6 +1,6 @@
 "use strict";
-const { normalizeWorkspacePath, conversationIdFromUrl, selectModel, normalizeThoughtOptions } = require("./normalizers.cjs");
-const { readOpenedConversation, synchronizeOpenedConversation } = require("./renderer.cjs");
+const { normalizeWorkspacePath, conversationIdFromUrl, applyConversationSettings, projectWorkspaceHistory } = require("./normalizers.cjs");
+const { readOpenedConversation, synchronizeOpenedConversation, configureWorkspaceProjection } = require("./renderer.cjs");
 
 module.exports = function init({ appPath, userDataDir, ipcMain, isTrustedSender, getSettings, platform = process.platform } = {}) {
   const fs = require("node:fs");
@@ -8,36 +8,73 @@ module.exports = function init({ appPath, userDataDir, ipcMain, isTrustedSender,
   const { pathToFileURL } = require("node:url");
   const rendererDir = path.join(appPath, "out", "renderer");
   const entryUrl = pathToFileURL(path.join(rendererDir, "index.html"));
-  const journalPath = path.join(userDataDir, "aionui-normalizer", "workspace-journal.json");
+  const statusPath = path.join(userDataDir, "aionui-normalizer", "status.json");
+  const version = "0.1.5";
   const pending = new Set();
+  let historyProjection = false;
+  let cachedModule = null;
 
+  function writeStatus(data) {
+    try {
+      const record = { version, recordedAt: new Date().toISOString(), stage: data.stage,
+        code: data.code || null, model: data.model || null, thoughtLevel: data.thoughtLevel || null,
+        thoughtLevelSource: data.thoughtLevelSource || "unavailable", displayObserved: data.displayObserved ?? null, historyProjection,
+        durationMs: Number.isFinite(data.durationMs) ? data.durationMs : null };
+      fs.mkdirSync(path.dirname(statusPath), { recursive: true });
+      fs.writeFileSync(statusPath + ".tmp", JSON.stringify(record, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
+      fs.renameSync(statusPath + ".tmp", statusPath);
+    } catch { /* Diagnostics must not prevent a working synchronization. */ }
+  }
+  writeStatus({ stage: "main-ready" });
+  ipcMain.handle("core-normalizer:report-status", (event, data) => {
+    if (typeof isTrustedSender !== "function" || !isTrustedSender(event)) return { ok: false };
+    if (data?.stage !== "preload-ready") return { ok: false };
+    writeStatus({ stage: "preload-ready" });
+    return { ok: true, pluginVersion: version };
+  });
+
+  const fileStamp = file => { const stat = fs.statSync(file); return `${stat.size}:${stat.mtimeMs}`; };
   function moduleUrl() {
+    if (cachedModule) {
+      try {
+        if (fileStamp(cachedModule.indexPath) === cachedModule.indexStamp && fileStamp(cachedModule.runtimePath) === cachedModule.runtimeStamp) return cachedModule.url;
+      } catch { /* Revalidate signatures if the host files changed or disappeared. */ }
+      cachedModule = null;
+    }
     const assets = path.join(rendererDir, "assets");
     const hits = fs.readdirSync(assets).filter(n => /^index-[\w-]+\.js$/.test(n)).filter(n => {
       const text = fs.readFileSync(path.join(assets, n), "utf8");
-      return text.includes("Kt as H") && text.includes("Eu as K") && text.includes('aCa=(e,t)=>');
+      return text.includes("Kt as H") && text.includes("Eu as K") && text.includes('aCa=(e,t)=>') && text.includes("P$ as eq") && text.includes("si as o") && text.includes("P$.getUserConversations.invoke({limit:1e4})");
     });
     const runtime = fs.readdirSync(assets).find(n => /^RuntimeSelectorPill-[\w-]+\.js$/.test(n));
     if (hits.length !== 1 || !runtime) throw new Error("UNSUPPORTED_HOST_BUILD");
     const runtimeText = fs.readFileSync(path.join(assets, runtime), "utf8");
     if (!runtimeText.includes('["acp-config-options",e]')) throw new Error("UNSUPPORTED_HOST_BUILD");
-    return pathToFileURL(path.join(assets, hits[0])).href;
+    const indexPath = path.join(assets, hits[0]), runtimePath = path.join(assets, runtime);
+    cachedModule = { url: pathToFileURL(indexPath).href, indexPath, runtimePath,
+      indexStamp: fileStamp(indexPath), runtimeStamp: fileStamp(runtimePath) };
+    return cachedModule.url;
   }
 
-  function saveJournal(id, before, after, state) {
-    let journal = { version: 1, entries: {} };
-    if (fs.existsSync(journalPath)) journal = JSON.parse(fs.readFileSync(journalPath, "utf8"));
-    if (journal.version !== 1 || !journal.entries || typeof journal.entries !== "object") throw new Error("INVALID_JOURNAL");
-    const previous = journal.entries[id];
-    journal.entries[id] = { original: previous?.original ?? before, before, after, state, updatedAt: new Date().toISOString() };
-    fs.mkdirSync(path.dirname(journalPath), { recursive: true });
-    const temp = journalPath + ".tmp";
-    fs.writeFileSync(temp, JSON.stringify(journal, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
-    fs.renameSync(temp, journalPath);
+  function validRenderer(event) {
+    if (typeof isTrustedSender !== "function" || !isTrustedSender(event)) return false;
+    try { const url = new URL(event.sender.getURL()); return url.protocol === "file:" && url.pathname === entryUrl.pathname; }
+    catch { return false; }
   }
+  async function configureHistory(event) {
+    if (!validRenderer(event)) return { ok: false, code: "UNTRUSTED_ORIGIN" };
+    try {
+      const enabled = platform === "win32" && getSettings?.().normalizeWorkspaceOnOpen === true;
+      const url = moduleUrl();
+      const result = await event.sender.executeJavaScript(`(async()=>{const shared=await import(${JSON.stringify(url)});return (${configureWorkspaceProjection.toString()})(shared,null,${enabled},${projectWorkspaceHistory.toString()},${normalizeWorkspacePath.toString()});})()`);
+      historyProjection = result?.historyProjection === true;
+      return { ...result, pluginVersion: version };
+    } catch { historyProjection = false; return { ok: false, code: "UNSUPPORTED_HISTORY_ADAPTER", pluginVersion: version }; }
+  }
+  ipcMain.handle("core-normalizer:configure-history", configureHistory);
 
   const channel = "core-normalizer:sync-open";
-  ipcMain.handle(channel, async (event, id) => {
+  const synchronize = async (event, id) => {
     if (typeof isTrustedSender !== "function" || !isTrustedSender(event)) return { ok: false, code: "UNTRUSTED_ORIGIN" };
     if (typeof id !== "string" || !/^[a-z0-9_-]{1,128}$/i.test(id)) return { ok: false, code: "INVALID_CONVERSATION" };
     try {
@@ -49,32 +86,33 @@ module.exports = function init({ appPath, userDataDir, ipcMain, isTrustedSender,
     const key = event.sender.id + ":" + id;
     if (pending.has(key)) return { ok: false, code: "ALREADY_PENDING" };
     pending.add(key);
-    let plan, journalPrepared = false;
+    let stage = "resolve-module";
     try {
       const settings = getSettings?.() || {};
-      if (settings.refreshModelOnOpen === false && settings.normalizeWorkspaceOnOpen !== true) return { ok: true, code: "DISABLED" };
+      const projection = await configureHistory(event);
+      if (!projection.ok) return projection;
+      if (settings.refreshModelOnOpen === false) return { ok: true, code: "MODEL_REFRESH_DISABLED", historyProjection };
       const url = moduleUrl();
       const guard = `()=>(${conversationIdFromUrl.toString()})(location.href)===${JSON.stringify(id)}`;
-      const run = (fn, args) => event.sender.executeJavaScript(`(async()=>{const shared=await import(${JSON.stringify(url)});if(typeof shared.H?.get?.invoke!=="function"||typeof shared.H?.update?.invoke!=="function"||typeof shared.H?.ensureRuntime?.invoke!=="function"||typeof shared.K!=="function")return {ok:false,code:"UNSUPPORTED_HOST_BUILD"};return (${fn.toString()})(shared,${JSON.stringify(id)},${args});})()`);
+      const run = (fn, args) => event.sender.executeJavaScript(`(async()=>{const shared=await import(${JSON.stringify(url)});if(typeof shared.H?.get?.invoke!=="function"||typeof shared.H?.update?.invoke!=="function"||typeof shared.K!=="function")return {ok:false,code:"UNSUPPORTED_HOST_BUILD"};return (${fn.toString()})(shared,${JSON.stringify(id)},${args});})()`);
+      stage = "read-conversation";
       const snapshot = await run(readOpenedConversation, guard);
       if (!snapshot?.ok) return snapshot || { ok: false, code: "NO_METADATA" };
-      plan = { refreshModel: settings.refreshModelOnOpen !== false, thoughtLevel: snapshot.thoughtLevel };
-      if (platform === "win32" && settings.normalizeWorkspaceOnOpen === true) {
-        const after = normalizeWorkspacePath(snapshot.workspace);
-        if (after !== snapshot.workspace) {
-          plan.workspaceBefore = snapshot.workspace;
-          plan.workspaceAfter = after;
-          // Durable before-image BEFORE the host API can change any metadata.
-          saveJournal(id, snapshot.workspace, after, "prepared");
-          journalPrepared = true;
-        }
-      }
-      const result = await run(synchronizeOpenedConversation, `${JSON.stringify(plan)},${guard},${selectModel.toString()},${normalizeThoughtOptions.toString()}`);
-      if (journalPrepared) saveJournal(id, plan.workspaceBefore, plan.workspaceAfter, result?.workspaceChanged ? "applied" : "not-confirmed");
-      return result || { ok: false, code: "NO_RESULT" };
+      const plan = { refreshModel: true, settings: snapshot.settings };
+      stage = "refresh-selector";
+      const result = await run(synchronizeOpenedConversation, `${JSON.stringify(plan)},${guard},${applyConversationSettings.toString()}`);
+      return result ? { ...result, historyProjection } : { ok: false, code: "NO_RESULT" };
     } catch {
-      // A prepared entry remains available even if the renderer or API failed.
-      return { ok: false, code: journalPrepared ? "PREPARED_CHECK_JOURNAL" : "UNSUPPORTED_OR_UNAVAILABLE" };
+      return { ok: false, code: "UNSUPPORTED_OR_UNAVAILABLE", failedStage: stage };
     } finally { pending.delete(key); }
+  };
+  ipcMain.handle(channel, async (event, id) => {
+    const started = Date.now();
+    const result = await synchronize(event, id);
+    if (validRenderer(event) && conversationIdFromUrl(event.sender.getURL()) === id) {
+      writeStatus({ stage: result?.failedStage || "result", code: result?.code || (result?.modelRefreshed ? "SYNCED" : "UNAVAILABLE"),
+        model: result?.model, thoughtLevel: result?.thoughtLevel, thoughtLevelSource: result?.thoughtLevelSource, displayObserved: result?.displayObserved, durationMs: Math.max(0, Date.now() - started) });
+    }
+    return { ...result, pluginVersion: version };
   });
 };

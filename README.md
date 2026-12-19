@@ -62,7 +62,7 @@ All three built-in modules (`core-plugins/`) install as ordinary hot-loadable pl
 | Module | What It Does |
 |---|---|
 | **`core-workspace-tree-ux`** | Full-row folder click in the workspace file tree, **Expand All / Collapse All** toolbar buttons, and `Esc` to clear tree search. |
-| **`core-aionui-normalizer`** *(experimental)* | Refresh the opened conversation's model and reasoning-effort display and optionally normalize Windows workspace spelling through the host API. Private before-image journal; unsupported host builds fail closed. [Behavior and restore boundaries](core-plugins/core-aionui-normalizer/README.md). |
+| **`core-aionui-normalizer`** *(experimental)* | Refresh saved conversation model/effort settings promptly and optionally normalize every native history-list response before grouping, without changing persisted workspace metadata. Unsupported host builds fail closed. [Behavior and restore boundaries](core-plugins/core-aionui-normalizer/README.md). |
 | **`core-safe-delete-guard`** | Cleans orphaned `aionrs-sessions` and user-scoped `session-skills` when a conversation is deleted — moves to OS Recycle Bin by default (or optional Quarantine with configurable retention), unlinks Windows NTFS junctions safely without harming targets, cleans unused Codex session index entries, and keeps a deletion ledger. |
 | **`core-slash-commands`** | Native `/` command palette above the chat input box (`/compact`, `/compact --idle`, `/undo-compact`, `/usage`, `/status`, `/sessions`) without interfering with CLI agent slash commands. |
 

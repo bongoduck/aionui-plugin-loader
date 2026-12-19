@@ -52,7 +52,7 @@
 | 模組 | 功能說明 |
 |---|---|
 | **`core-workspace-tree-ux`** | 工作區檔案樹整列點擊展開／收合、工具列**全部展開／全部收合**按鈕、按 `Esc` 清除搜尋。 |
-| **`core-aionui-normalizer`**（實驗性） | 開啟對話時重新讀取模型與思考程度，更新原生顯示；經啟用後透過正常 API 整理 Windows 工作區路徑拼法，先留下私人還原紀錄。不支援的宿主版本不執行。[功能與回復邊界](../core-plugins/core-aionui-normalizer/README.md)。 |
+| **`core-aionui-normalizer`**（實驗性） | 開啟對話時即刻讀取已儲存的模型與思考程度，更新原生顯示；經啟用後在每次歷史清單進入原生分組前正規化路徑，不改寫對話工作區設定。不支援的宿主版本不執行。[功能與回復邊界](../core-plugins/core-aionui-normalizer/README.md)。 |
 | **`core-safe-delete-guard`** | 刪除對話時自動清理孤立的 `aionrs-sessions` 與 `session-skills/user_*/<id>`（預設移至系統資源回收筒，或可選隔離區定期清理），安全解除 Windows NTFS 聯結點而不傷目標、清理未引用 Codex 索引並保留帳本。 |
 | **`core-slash-commands`** | 在對話輸入框上方提供原生 `/` 斜線指令面板（`/compact`、`/compact --idle`、`/undo-compact`、`/usage`、`/status`、`/sessions`），不干擾各 CLI 原生指令。 |
 
