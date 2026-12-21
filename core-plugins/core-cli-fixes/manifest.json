@@ -1,0 +1,35 @@
+{
+  "id": "core-cli-fixes",
+  "name": "CLI Compatibility Fixes",
+  "version": "1.1.0",
+  "description": "Hot-loaded compatibility fixes for CLI agents in AionUI, including clickable interactive cards and Windows system notifications for Codex async questions (request_user_input_async), plus a Windows notification click foreground-focus fix.",
+  "main": "main.cjs",
+  "preload": "preload.cjs",
+  "enabledByDefault": true,
+  "settings": [
+    {
+      "key": "renderCodexAsyncQuestions",
+      "type": "boolean",
+      "label": "Render clickable cards for Codex async questions (request_user_input_async)",
+      "default": true
+    },
+    {
+      "key": "autoSubmitCodexAnswer",
+      "type": "boolean",
+      "label": "Auto-send formatted reply when clicking Submit (disable to fill input only)",
+      "default": true
+    },
+    {
+      "key": "notifyCodexAsyncQuestions",
+      "type": "boolean",
+      "label": "Show Windows system notification when a new Codex async question arrives",
+      "default": true
+    },
+    {
+      "key": "fixWindowsNotificationFocus",
+      "type": "boolean",
+      "label": "Fix Windows notification click to restore and foreground AionUI window",
+      "default": true
+    }
+  ]
+}
