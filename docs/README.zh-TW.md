@@ -47,12 +47,13 @@
 
 ---
 
-## 內建三大核心體驗模組（`core-plugins/`）
+## 內建五大核心體驗模組（`core-plugins/`）
 
 | 模組 | 功能說明 |
 |---|---|
 | **`core-workspace-tree-ux`** | 工作區檔案樹整列點擊展開／收合、工具列**全部展開／全部收合**按鈕、按 `Esc` 清除搜尋。 |
 | **`core-aionui-normalizer`**（實驗性） | 開啟對話時即刻讀取已儲存的模型與思考程度，更新原生顯示；經啟用後在每次歷史清單進入原生分組前正規化路徑，不改寫對話工作區設定。不支援的宿主版本不執行。[功能與回復邊界](../core-plugins/core-aionui-normalizer/README.md)。 |
+| **`core-cli-fixes`** | 為 Codex 非同步提問（`request_user_input_async`）補渲染可點選互動卡與去重系統通知，並修復 Windows 點擊通知後可靠還原、置頂並跳轉回該對話。[功能與設定說明](../core-plugins/core-cli-fixes/README.md)。 |
 | **`core-safe-delete-guard`** | 刪除對話時自動清理孤立的 `aionrs-sessions` 與 `session-skills/user_*/<id>`（預設移至系統資源回收筒，或可選隔離區定期清理），安全解除 Windows NTFS 聯結點而不傷目標、清理未引用 Codex 索引並保留帳本。 |
 | **`core-slash-commands`** | 在對話輸入框上方提供原生 `/` 斜線指令面板（`/compact`、`/compact --idle`、`/undo-compact`、`/usage`、`/status`、`/sessions`），不干擾各 CLI 原生指令。 |
 
@@ -78,7 +79,7 @@ cd aionui-plugin-loader
 *（或直接從 **Releases**／**Code → Download ZIP** 下載並解壓縮。）*
 
 #### 步驟 3 · 安裝並重啟 AionUI
-- **Windows 一鍵安裝**：雙擊 `scripts/APPLY.cmd`（逐位元組校驗 `app.asar`、安裝底座與三大核心模組並重啟 AionUI）；狀態檢視 `scripts/STATUS.cmd`、乾淨移除 `scripts/UNINSTALL.cmd`。
+- **Windows 一鍵安裝**：雙擊 `scripts/APPLY.cmd`（逐位元組校驗 `app.asar`、安裝底座與五大核心模組並重啟 AionUI）；狀態檢視 `scripts/STATUS.cmd`、乾淨移除 `scripts/UNINSTALL.cmd`。
 - **跨平台指令（Windows / macOS / Linux）**：
 ```bash
 node src/loader-cli.mjs apply

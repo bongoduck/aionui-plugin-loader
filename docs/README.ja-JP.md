@@ -52,6 +52,8 @@
 | モジュール | 機能概要 |
 |---|---|
 | **`core-workspace-tree-ux`** | ファイルツリー行全体クリック、**すべて展開／折りたたみ**ボタン、`Esc` での検索クリア。 |
+| **`core-aionui-normalizer`** *(実験的)* | 会話を開いた直後に保存済みモデル／思考レベル表示を更新し、任意で履歴一覧のグループ化前にパス表記を正規化（保存済みメタデータ未変更）。未対応ビルドでは安全に無効化。[詳細](../core-plugins/core-aionui-normalizer/README.md) |
+| **`core-cli-fixes`** | Codex 非同期質問（`request_user_input_async`）のクリック可能な対話カードと重複排除通知を描画し、Windows 通知クリック時の AionUI 復元・前面化・会話ジャンプを修正。[詳細](../core-plugins/core-cli-fixes/README.md) |
 | **`core-safe-delete-guard`** | 会話削除時に孤立した `aionrs-sessions` と `session-skills/user_*/<id>` を自動整理（標準はごみ箱、隔離モード選択可）。Windows NTFS ジャンクションを安全に解除し、未使用 Codex 索引も整理します。 |
 | **`core-slash-commands`** | チャット入力欄上にネイティブ `/` コマンドパレット（`/compact`、`/usage`、`/status`、`/sessions` 等）を追加。 |
 
@@ -77,7 +79,7 @@ cd aionui-plugin-loader
 *（または **Releases** / **Code → Download ZIP** から ZIP を展開してください。）*
 
 #### ステップ 3 · インストール＆AionUI 再起動
-- **Windows（ワンクリック）**：`scripts/APPLY.cmd` をダブルクリック（ローダーと 3 コアモジュールを導入して AionUI を再起動）。状態確認：`scripts/STATUS.cmd`、削除：`scripts/UNINSTALL.cmd`。
+- **Windows（ワンクリック）**：`scripts/APPLY.cmd` をダブルクリック（ローダーと 5 コアモジュールを導入して AionUI を再起動）。状態確認：`scripts/STATUS.cmd`、削除：`scripts/UNINSTALL.cmd`。
 - **クロスプラットフォーム CLI（Windows / macOS / Linux）**：
 ```bash
 node src/loader-cli.mjs apply

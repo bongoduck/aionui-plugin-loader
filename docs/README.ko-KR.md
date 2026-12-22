@@ -52,6 +52,8 @@
 | 모듈 | 설명 |
 |---|---|
 | **`core-workspace-tree-ux`** | 파일 트리 전체 행 클릭, **모두 펼치기 / 접기** 버튼, `Esc` 검색 초기화. |
+| **`core-aionui-normalizer`** *(실험적)* | 대화 열기 시 저장된 모델/사고 수준 표시를 즉시 갱신하고, 선택적으로 기록 목록 그룹화 전 경로 표기를 정규화합니다(저장 메타데이터 미변경). 미지원 빌드는 안전 차단. [자세히](../core-plugins/core-aionui-normalizer/README.md) |
+| **`core-cli-fixes`** | Codex 비동기 질문(`request_user_input_async`) 클릭형 대화 카드 및 중복 방지 시스템 알림을 제공하고, Windows 알림 클릭 시 AionUI 복원·최상단 포커스·대화 이동을 수정합니다. [자세히](../core-plugins/core-cli-fixes/README.md) |
 | **`core-safe-delete-guard`** | 대화 삭제 시 고아 `aionrs-sessions` 및 `session-skills/user_*/<id>` 자동 정리(기본 휴지통 또는 격리 모드 선택), Windows NTFS 정션 안전 해제 및 미사용 Codex 인덱스 정리. |
 | **`core-slash-commands`** | 채팅 입력창 위 네이티브 `/` 명령 팔레트(`/compact`, `/usage`, `/status`, `/sessions` 등) 제공. |
 
@@ -77,7 +79,7 @@ cd aionui-plugin-loader
 *(또는 **Releases** / **Code → Download ZIP**에서 압축을 내려받아 풀 수 있습니다.)*
 
 #### 3단계 · 설치 및 AionUI 재시작
-- **Windows (원클릭)**: `scripts/APPLY.cmd` 더블 클릭(로더 + 3대 핵심 모듈 설치 및 AionUI 재시작). 상태 확인: `scripts/STATUS.cmd`, 제거: `scripts/UNINSTALL.cmd`.
+- **Windows (원클릭)**: `scripts/APPLY.cmd` 더블 클릭(로더 + 5대 핵심 모듈 설치 및 AionUI 재시작). 상태 확인: `scripts/STATUS.cmd`, 제거: `scripts/UNINSTALL.cmd`.
 - **크로스 플랫폼 CLI (Windows / macOS / Linux)**: 
 ```bash
 node src/loader-cli.mjs apply

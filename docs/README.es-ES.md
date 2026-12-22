@@ -52,6 +52,8 @@ Parchea `app.asar` **una sola vez** y después instala, activa, configura o actu
 | Módulo | Descripción |
 |---|---|
 | **`core-workspace-tree-ux`** | Clic en fila completa en el árbol de archivos, botones **Expandir / Contraer todo** y `Esc` para limpiar búsqueda. |
+| **`core-aionui-normalizer`** *(experimental)* | Actualiza la visualización del modelo/esfuerzo guardado al abrir un chat y normaliza opcionalmente rutas en el historial antes de agrupar sin alterar metadatos persistidos. [Detalles](../core-plugins/core-aionui-normalizer/README.md) |
+| **`core-cli-fixes`** | Renderiza tarjetas interactivas y notificaciones deduplicadas para preguntas asíncronas de Codex (`request_user_input_async`), y corrige los clics en notificaciones de Windows para restaurar, traer al frente y abrir la conversación en AionUI. [Detalles](../core-plugins/core-cli-fixes/README.md) |
 | **`core-safe-delete-guard`** | Limpia `aionrs-sessions` y `session-skills/user_*/<id>` huérfanos al borrar chats (Papelera por defecto o Cuarentena), desvincula junctions NTFS de Windows con seguridad, limpia índices Codex sin uso y mantiene registro. |
 | **`core-slash-commands`** | Paleta nativa `/` sobre la caja de chat (`/compact`, `/usage`, `/status`, `/sessions`) sin interferir con comandos CLI nativos. |
 
@@ -77,7 +79,7 @@ cd aionui-plugin-loader
 *(O descarga y descomprime el ZIP desde **Releases** / **Code → Download ZIP**.)*
 
 #### Paso 3 · Instalar y reiniciar AionUI
-- **Windows (1 clic)**: Doble clic en `scripts/APPLY.cmd` (instala el cargador + 3 módulos y reinicia AionUI). Estado: `scripts/STATUS.cmd`, desinstalar: `scripts/UNINSTALL.cmd`.
+- **Windows (1 clic)**: Doble clic en `scripts/APPLY.cmd` (instala el cargador + 5 módulos integrados y reinicia AionUI). Estado: `scripts/STATUS.cmd`, desinstalar: `scripts/UNINSTALL.cmd`.
 - **CLI multiplataforma (Windows / macOS / Linux)**: 
 ```bash
 node src/loader-cli.mjs apply

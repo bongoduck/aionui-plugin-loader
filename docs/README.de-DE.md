@@ -52,6 +52,8 @@
 | Modul | Funktion |
 |---|---|
 | **`core-workspace-tree-ux`** | Vollzeilen-Klick im Dateibaum, **Alle auf-/zuklappen**-Buttons, `Esc` zum Leeren der Suche. |
+| **`core-aionui-normalizer`** *(experimentell)* | Aktualisiert gespeicherte Modell-/Denktiefe-Anzeigen beim Öffnen und normalisiert optional Verlaufs-Pfade vor der Gruppierung ohne Metadaten zu ändern. Nicht unterstützte Builds bleiben inaktiv. [Details](../core-plugins/core-aionui-normalizer/README.md) |
+| **`core-cli-fixes`** | Rendert anklickbare Fragekarten und deduplizierte Systembenachrichtigungen für Codex-Async-Fragen (`request_user_input_async`) und behebt Windows-Benachrichtigungsklicks zum zuverlässigen Wiederherstellen und Fokussieren von AionUI. [Details](../core-plugins/core-cli-fixes/README.md) |
 | **`core-safe-delete-guard`** | Bereinigt verwaiste `aionrs-sessions` und `session-skills/user_*/<id>` beim Löschen von Chats (Papierkorb oder Quarantäne), löst Windows-NTFS-Junctions sicher, bereinigt Codex-Indizes und führt ein Protokoll. |
 | **`core-slash-commands`** | Native `/`-Befehlspalette über dem Eingabefeld (`/compact`, `/usage`, `/status`, `/sessions`) ohne Konflikt mit CLI-Agenten. |
 
@@ -77,7 +79,7 @@ cd aionui-plugin-loader
 *(Oder ZIP unter **Releases** / **Code → Download ZIP** herunterladen und entpacken.)*
 
 #### Schritt 3 · Installieren & AionUI neu starten
-- **Windows (1-Klick)**: Doppelklick auf `scripts/APPLY.cmd` (installiert Loader + 3 Kernmodule und startet AionUI neu). Status: `scripts/STATUS.cmd`, Deinstallation: `scripts/UNINSTALL.cmd`.
+- **Windows (1-Klick)**: Doppelklick auf `scripts/APPLY.cmd` (installiert Loader + 5 Kernmodule und startet AionUI neu). Status: `scripts/STATUS.cmd`, Deinstallation: `scripts/UNINSTALL.cmd`.
 - **Plattformübergreifende CLI (Windows / macOS / Linux)**: 
 ```bash
 node src/loader-cli.mjs apply

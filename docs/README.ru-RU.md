@@ -52,6 +52,8 @@
 | Модуль | Назначение |
 |---|---|
 | **`core-workspace-tree-ux`** | Клик по всей строке папки в дереве файлов, кнопки **Развернуть всё / Свернуть всё**, сброс поиска по `Esc`. |
+| **`core-aionui-normalizer`** *(экспериментально)* | Мгновенно обновляет отображение сохранённой модели/усилия и опционально нормализует пути в списке истории перед группировкой без изменения сохранённых метаданных. [Подробнее](../core-plugins/core-aionui-normalizer/README.md) |
+| **`core-cli-fixes`** | Отображает интерактивные карточки и дедуплицированные системные уведомления для асинхронных вопросов Codex (`request_user_input_async`), а также исправляет клик по уведомлениям Windows для надёжного восстановления, вывода на передний план и перехода к диалогу в AionUI. [Подробнее](../core-plugins/core-cli-fixes/README.md) |
 | **`core-safe-delete-guard`** | Очистка осиротевших `aionrs-sessions` и `session-skills/user_*/<id>` при удалении чата (Корзина ОС по умолчанию или Карантин с автоочисткой), безопасное отвязывание NTFS-связей Windows, чистка индекса Codex и журнал операций. |
 | **`core-slash-commands`** | Нативная палитра `/` команд над полем ввода (`/compact`, `/compact --idle`, `/undo-compact`, `/usage`, `/status`, `/sessions`) без конфликта с CLI-агентами. |
 
@@ -77,7 +79,7 @@ cd aionui-plugin-loader
 *(Или скачайте и распакуйте ZIP из **Releases** / **Code → Download ZIP**.)*
 
 #### Шаг 3 · Установить и перезапустить AionUI
-- **Windows (в 1 клик)**: Двойной клик по `scripts/APPLY.cmd` (проверяет `app.asar` побайтово, ставит загрузчик + 3 модуля и перезапускает AionUI). Статус: `scripts/STATUS.cmd`, удаление: `scripts/UNINSTALL.cmd`.
+- **Windows (в 1 клик)**: Двойной клик по `scripts/APPLY.cmd` (проверяет `app.asar` побайтово, ставит загрузчик + 5 базовых модулей и перезапускает AionUI). Статус: `scripts/STATUS.cmd`, удаление: `scripts/UNINSTALL.cmd`.
 - **Кроссплатформенный CLI (Windows / macOS / Linux)**: 
 ```bash
 node src/loader-cli.mjs apply

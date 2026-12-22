@@ -57,12 +57,13 @@ Patch `app.asar` **once**, then install, toggle, configure, or upgrade community
 
 ## Built-in Core Modules
 
-All three built-in modules (`core-plugins/`) install as ordinary hot-loadable plugins and can be individually toggled or removed at any time:
+All five built-in modules (`core-plugins/`) install as ordinary hot-loadable plugins and can be individually toggled or removed at any time:
 
 | Module | What It Does |
 |---|---|
 | **`core-workspace-tree-ux`** | Full-row folder click in the workspace file tree, **Expand All / Collapse All** toolbar buttons, and `Esc` to clear tree search. |
 | **`core-aionui-normalizer`** *(experimental)* | Refresh saved conversation model/effort settings promptly and optionally normalize every native history-list response before grouping, without changing persisted workspace metadata. Unsupported host builds fail closed. [Behavior and restore boundaries](core-plugins/core-aionui-normalizer/README.md). |
+| **`core-cli-fixes`** | Renders clickable interactive cards and deduplicated OS notifications for Codex async questions (`request_user_input_async`), and fixes Windows notification clicks to reliably restore, foreground, and jump to the conversation in AionUI. [Details and settings](core-plugins/core-cli-fixes/README.md). |
 | **`core-safe-delete-guard`** | Cleans orphaned `aionrs-sessions` and user-scoped `session-skills` when a conversation is deleted — moves to OS Recycle Bin by default (or optional Quarantine with configurable retention), unlinks Windows NTFS junctions safely without harming targets, cleans unused Codex session index entries, and keeps a deletion ledger. |
 | **`core-slash-commands`** | Native `/` command palette above the chat input box (`/compact`, `/compact --idle`, `/undo-compact`, `/usage`, `/status`, `/sessions`) without interfering with CLI agent slash commands. |
 
@@ -88,11 +89,11 @@ cd aionui-plugin-loader
 *(Or download and extract the ZIP from **Releases** / **Code → Download ZIP**.)*
 
 #### Step 3 · Install & Restart AionUI
-- **Windows (1-Click)**: Double-click `scripts/APPLY.cmd` (verifies `app.asar` byte-for-byte, installs the loader + 3 core modules, and restarts AionUI).
+- **Windows (1-Click)**: Double-click `scripts/APPLY.cmd` (verifies `app.asar` byte-for-byte, installs the loader + 5 built-in core modules, and restarts AionUI).
   - Check status: `scripts/STATUS.cmd` · Clean uninstall: `scripts/UNINSTALL.cmd`
 - **Cross-Platform CLI (Windows / macOS / Linux)**:
 ```bash
-node src/loader-cli.mjs apply            # Install loader + 3 built-in core modules
+node src/loader-cli.mjs apply            # Install loader + 5 built-in core modules
 node src/loader-cli.mjs apply --no-core  # Install loader runtime only
 node src/loader-cli.mjs status           # Inspect loader & active plugins
 node src/loader-cli.mjs uninstall        # Cleanly strip loader patch (keeps plugins folder)
